@@ -1,0 +1,11 @@
+{
+  "name": "zephbbs-cli",
+  "private": true,
+  "scripts": {
+    "setup": "cd apps/tui && bun install --frozen-lockfile",
+    "start": "bun run apps/tui/src/main.ts",
+    "demo": "bun run apps/tui/src/main.ts --mock",
+    "test": "cd apps/tui && bun test ./src ../../packages/bbs-core",
+    "typecheck": "cd apps/tui && bun run typecheck"
+  }
+}
