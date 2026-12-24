@@ -8,47 +8,64 @@
 <link rel="icon" href="zbbs-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="barra"><b>ZBBS</b><a class="sec" href="#descripcion">Descripción</a><a class="sec" href="#instalar">Instalar</a><a class="sec" href="#teclas">Teclas</a><a class="sec" href="#vease">Véase también</a><a href="https://github.com/xejarque/zephbbs-cli">Código</a><button class="fin" id="tema" type="button">Tema: Ámbar</button></header>
+<header class="barra"><b>ZBBS</b><a class="sec" href="#llamada">La llamada</a><a class="sec" href="#instalar">Instalar</a><a class="sec" href="#manual">Manual</a><a class="sec" href="#familia">Otros proyectos</a><a href="https://github.com/xejarque/zephbbs-cli">Código</a><button class="fin" id="tema" type="button">Tema: Ámbar</button></header>
 <main>
+<div class="hero">
+<pre id="escena" aria-hidden="true"></pre>
 <div class="sesion">
-<p class="cmd">$ <b>zbbs</b></p>
 <h1>Marca una BBS por radio desde la terminal</h1>
-<p>zbbs llama a una BBS alojada en un repetidor LoRa. Tu ordenador habla por Bluetooth con tu radio, la radio con la malla, y al otro lado hay tablones, correo y boletines. Nada de eso pasa por Internet.</p>
-<div class="inst"><code id="orden" tabindex="0">curl -fsSL https://raw.githubusercontent.com/xejarque/zephbbs-cli/main/install.sh | sh</code><button type="button" id="copiar">Copiar</button></div>
-<p class="nota">macOS y Linux. <a href="#instalar">En Windows es otra orden</a>. Sin radio también puedes verla: <b>zbbs&nbsp;--mock</b></p>
-</div>
-<div class="tele" id="tele">
+<p>zbbs llama a una BBS alojada en un repetidor LoRa. Al otro lado hay tablones, correo y boletines, y nada pasa por Internet.</p>
+<div class="inst"><code tabindex="0">curl -fsSL https://raw.githubusercontent.com/xejarque/zephbbs-cli/main/install.sh | sh</code><button type="button" data-copia>Copiar</button></div>
+<p class="nota">macOS y Linux. <a href="#instalar">En Windows es otra orden</a>. ¿Sin radio? Prueba <b>zbbs&nbsp;--mock</b></p>
+</div></div>
+
+<div class="tele" id="tele"><div class="marco">
 <div class="teclas" role="group" aria-label="Pantallas"><button type="button" data-p="tablones" aria-pressed="true"><i>1</i> Tablones</button><button type="button" data-p="tablon" aria-pressed="false"><i>↵</i> Leer uno</button><button type="button" data-p="correo" aria-pressed="false"><i>3</i> Correo</button><button type="button" data-p="novedades" aria-pressed="false"><i>4</i> Novedades</button><button type="button" data-p="radio" aria-pressed="false"><i>5</i> Radio</button><button type="button" data-p="mapa" aria-pressed="false"><i>7</i> Mapa</button><button type="button" data-p="ajustes" aria-pressed="false"><i>8</i> Ajustes</button></div>
-<pre id="tv" role="img" aria-label="Pantalla de zbbs en modo demostración">Las pantallas necesitan JavaScript.</pre>
+<pre id="tv" role="img" aria-label="Pantalla de zbbs en modo demostración">Las pantallas necesitan JavaScript.</pre></div>
+<div class="gama" role="group" aria-label="Tema de color"><button type="button" data-t="ambar" data-tema="ambar" aria-pressed="true"><span><i></i><i></i><i></i><i></i></span>Ámbar</button><button type="button" data-t="fosforo" data-tema="fosforo" aria-pressed="false"><span><i></i><i></i><i></i><i></i></span>Fósforo verde</button><button type="button" data-t="hielo" data-tema="hielo" aria-pressed="false"><span><i></i><i></i><i></i><i></i></span>Azul hielo</button><button type="button" data-t="synthwave" data-tema="synthwave" aria-pressed="false"><span><i></i><i></i><i></i><i></i></span>Synthwave</button><button type="button" data-t="blanco" data-tema="blanco" aria-pressed="false"><span><i></i><i></i><i></i><i></i></span>Blanco</button></div>
 </div>
 
-<article class="man">
+<section class="w" id="llamada">
+<h2>El módem es una radio</h2>
+<div class="dos"><p>Una BBS era el ordenador de otra persona, al que llamabas por teléfono para leer mensajes. Aquí ese ordenador es un <b>repetidor con firmware ZephtaCore</b>, que guarda los mensajes en su propia memoria.</p>
+<p>zbbs reproduce la llamada de entonces, con sus tonos. Y añade lo que pide una malla: ver quién oye a quién, medir el camino hasta un repetidor y administrarlo sin subir al monte.</p></div>
+<ol class="via"><li><code>$ zbbs</code><b>Tu ordenador</b><span>Abres el programa en la terminal.</span></li><li><code>Bluetooth</code><b>Tu radio</b><span>Un Companion MeshCore, cerca de ti.</span></li><li><code>LoRa</code><b>La malla</b><span>El mensaje salta de repetidor en repetidor.</span></li><li><code>CONNECT</code><b>La BBS</b><span>Contesta el repetidor que guarda los tablones.</span></li></ol>
+</section>
+
+<section class="w pareja">
+<figure class="vent"><figcaption>Un tablón</figcaption><pre class="mini" data-mini="tablon" role="img" aria-label="Pantalla de zbbs: Un tablón"></pre></figure>
+<div><h2>Leer con calma, aunque no haya cobertura</h2>
+<p>Los tablones son públicos y van por temas. El correo es privado, entre usuarios. Novedades junta lo último de todo, mira cada cinco minutos y avisa con un sonido.</p>
+<p>Lo que lees se queda en tu ordenador para consultarlo después. <b>Eso incluye el correo, sin cifrar.</b></p></div>
+</section>
+<section class="w pareja inv">
+<div><h2>La malla, dibujada</h2>
+<p>El mapa enseña por dónde llega cada nodo. Con trace mides un camino, y las gráficas cuentan cómo le va al repetidor.</p>
+<p>Si es tuyo, lo administras desde la misma ventana, con su consola incluida.</p></div>
+<figure class="vent"><figcaption>Mapa de rutas</figcaption><pre class="mini" data-mini="mapa" role="img" aria-label="Pantalla de zbbs: Mapa de rutas"></pre></figure>
+</section>
+<section class="w pareja">
+<figure class="vent"><figcaption>Canales LoRa</figcaption><pre class="mini" data-mini="radio" role="img" aria-label="Pantalla de zbbs: Canales LoRa"></pre></figure>
+<div><h2>También es una radio</h2>
+<p>Escribe en los canales de tu Companion, al margen de cualquier BBS. En Explorar tienes una galería ANSI, el tiempo, la actividad solar, los récords y los usuarios.</p>
+<p>Las partidas de ajedrez, damas y minijuegos están en <a href="https://xejarque.github.io/zephbbs-app/">la app gráfica</a>.</p></div>
+</section>
+
+<section class="banda" id="instalar"><div class="w">
+<h2>Instalar</h2>
+<p>El instalador añade Bun si falta y deja el programa en ~/.zbbs. Para actualizar, repite la misma orden.</p>
+<h3>macOS y Linux</h3><div class="inst"><code tabindex="0">curl -fsSL https://raw.githubusercontent.com/xejarque/zephbbs-cli/main/install.sh | sh</code><button type="button" data-copia>Copiar</button></div>
+<h3>Windows, en PowerShell</h3><div class="inst"><code tabindex="0">irm https://raw.githubusercontent.com/xejarque/zephbbs-cli/main/install.ps1 | iex</code><button type="button" data-copia>Copiar</button></div>
+<div class="tres"><div><h3>Qué necesitas</h3><p>Un Companion MeshCore con Bluetooth, sin conectar al móvil a la vez, salvo que su firmware admita dos conexiones.</p><p>Una BBS al alcance: un repetidor <a href="https://xejarque.github.io/ZephtaCore/">ZephtaCore</a> con <b>mc.bbs.enable on</b> y un nombre que contenga ZBBS.</p></div>
+<div><h3>Dónde funciona</h3><p><b>macOS:</b> probado. Da permiso de Bluetooth a tu terminal en Ajustes.</p><p><b>Linux:</b> sin probar con radio. Suele necesitar bluez.</p><p><b>Windows 10 y 11:</b> sin probar con radio. Usa Windows Terminal.</p></div>
+<div><h3>Desinstalar</h3><p>En macOS y Linux:</p><pre>rm -rf ~/.zbbs ~/.local/bin/zbbs</pre><p>En Windows, borra la carpeta %LOCALAPPDATA%\zbbs.</p></div></div>
+</div></section>
+
+<article class="man w" id="manual">
 <p class="cab"><span>ZBBS(1)</span><span>Manual de zbbs</span><span>ZBBS(1)</span></p>
 <section><h2>NOMBRE</h2><p>zbbs - cliente de terminal para una BBS por radio LoRa</p></section>
 <section><h2>SINOPSIS</h2><pre>zbbs [--mock] [--mute] [--lang es|en]
      [--device &lt;nombre&gt;] [--bbs &lt;nombre&gt;]</pre></section>
-<section id="descripcion"><h2>DESCRIPCIÓN</h2>
-<p>Una BBS era el ordenador de otra persona al que llamabas con el módem para leer mensajes. Aquí el módem es una radio, y el ordenador de la otra persona es un <b>repetidor con firmware ZephtaCore</b> que guarda los mensajes en su propia memoria.</p>
-<p>zbbs reproduce la llamada de entonces, con tonos y <b>CONNECT</b> incluidos, y añade lo que pide una malla: ver quién oye a quién, medir el camino hasta un repetidor y administrarlo sin subir al monte.</p></section>
-<section><h2>SECCIONES</h2><dl class="par">
-<div><dt>Tablones</dt><dd>Mensajes públicos por temas. Leer, publicar y borrar.</dd></div>
-<div><dt>Boletines</dt><dd>Textos fijos del SysOp.</dd></div>
-<div><dt>Correo</dt><dd>Mensajes privados entre usuarios.</dd></div>
-<div><dt>Novedades</dt><dd>Lo último de todos los tablones. Cada cinco minutos mira si hay algo nuevo y avisa con un sonido.</dd></div>
-<div><dt>Radio</dt><dd>Los canales LoRa de tu Companion, al margen de la BBS.</dd></div>
-<div><dt>Explorar</dt><dd>Galería ANSI, tiempo, actividad solar, récords y usuarios.</dd></div>
-<div><dt>Malla</dt><dd>Nodo, vecinos, trace, mapa de rutas, gráficas, administración y consola del repetidor.</dd></div>
-<div><dt>Ajustes</dt><dd>Idioma, cinco temas y efecto de tubo CRT.</dd></div>
-</dl></section>
-<section><h2>REQUISITOS</h2><dl>
-<div><dt>Un Companion MeshCore con Bluetooth</dt><dd>Es tu radio. No puede estar conectada al móvil a la vez, salvo que su firmware se haya compilado con la segunda conexión Bluetooth.</dd></div>
-<div><dt>Una BBS al alcance</dt><dd>Un repetidor <a href="https://xejarque.github.io/ZephtaCore/">ZephtaCore</a> con <b>mc.bbs.enable on</b> y un nombre que contenga ZBBS.</dd></div>
-</dl></section>
-<section id="instalar"><h2>INSTALACIÓN</h2>
-<p>El instalador añade Bun si falta y deja el programa en ~/.zbbs. Para actualizar, repite la misma orden.</p>
-<dl><div><dt>macOS y Linux</dt><dd><pre>curl -fsSL https://raw.githubusercontent.com/xejarque/zephbbs-cli/main/install.sh | sh</pre></dd></div>
-<div><dt>Windows, en PowerShell</dt><dd><pre>irm https://raw.githubusercontent.com/xejarque/zephbbs-cli/main/install.ps1 | iex</pre></dd></div>
-<div><dt>Desinstalar</dt><dd><pre>rm -rf ~/.zbbs ~/.local/bin/zbbs</pre>En Windows, borra la carpeta %LOCALAPPDATA%\zbbs.</dd></div></dl></section>
 <section><h2>OPCIONES</h2><dl>
 <div><dt>--mock</dt><dd>Demostración con datos inventados, sin radio.</dd></div>
 <div><dt>--device &lt;nombre&gt;</dt><dd>Conecta a ese Companion sin preguntar.</dd></div>
@@ -60,38 +77,36 @@
 <p>En esta página, las teclas 1, 3, 4, 5, 7 y 8 cambian la pantalla de arriba y <b>t</b> cambia el tema.</p></section>
 <section><h2>EJEMPLOS</h2><pre>zbbs --mock
 zbbs --bbs "ZBBS Casa" --mute</pre></section>
-<section><h2>COMPATIBILIDAD</h2><dl>
-<div><dt>macOS</dt><dd>Probado. Da permiso de Bluetooth a tu terminal en Ajustes, Privacidad y seguridad.</dd></div>
-<div><dt>Linux</dt><dd>Sin probar con radio. Suele necesitar bluez y permisos para usar Bluetooth sin root.</dd></div>
-<div><dt>Windows 10 y 11</dt><dd>Sin probar con radio. Usa Windows Terminal.</dd></div></dl></section>
-<section><h2>ERRORES Y LÍMITES</h2>
-<p>Va lento, y es normal: LoRa envía muy pocos datos por segundo.</p>
-<p>Lo que lees se guarda en tu ordenador para poder consultarlo sin cobertura. <b>Eso incluye el correo privado</b>, sin cifrar.</p>
-<p>Las partidas de ajedrez, damas y minijuegos están en la app gráfica, no aquí.</p></section>
-<section id="vease"><h2>VÉASE TAMBIÉN</h2><dl>
-<div><dt><a href="https://xejarque.github.io/meshtacore-firmware/">Meshtacore</a></dt><dd>Firmware. Parte de Meshtastic y le añade MeshCore en la misma radio, comandos por radio y herramientas para nodos remotos.</dd></div>
-<div><dt><a href="https://xejarque.github.io/ZephtaCore/">ZephtaCore</a></dt><dd>Firmware. Parte de ZephCore, compatible con MeshCore, y le añade Meshtastic. Puede alojar una BBS dentro del repetidor.</dd></div>
-<div><dt><a href="https://xejarque.github.io/nexus-android/">MeshtaCore para Android</a></dt><dd>App de móvil. Mensajes, nodos y mapa de las dos redes, con diagnóstico de radio y administración de repetidores.</dd></div>
-<div><dt><a href="https://xejarque.github.io/Remote-Terminal-for-MeshCore/">RemoteTerm</a></dt><dd>Servidor web. Deja la radio en casa y úsala desde el navegador. Este fork entiende los dos firmwares.</dd></div>
-<div><dt><a href="https://xejarque.github.io/zephbbs-app/">ZephBBS</a></dt><dd>App gráfica para entrar en la BBS por radio: tablones, correo y partidas. Tiene demo en el navegador.</dd></div></dl></section>
-<section><h2>LICENCIA</h2><p><a href="https://github.com/xejarque/zephbbs-cli/blob/main/LICENSE">MIT</a>. Proyecto independiente, no afiliado a MeshCore ni a Meshtastic®, marca registrada de Meshtastic LLC. La letra de esta página es DejaVu Sans Mono.</p></section>
-</article></main>
-<footer class="pie">Manual page zbbs(1) line 1 (END)</footer>
+<section><h2>LÍMITES</h2><p>Va lento, y es normal: LoRa envía muy pocos datos por segundo.</p></section>
+</article>
+
+<section class="w" id="familia"><h2>Otros proyectos</h2><ul class="fam">
+<li><a href="https://xejarque.github.io/meshtacore-firmware/"><small>Firmware</small><b>Meshtacore</b><span>Parte de Meshtastic y le añade MeshCore en la misma radio.</span></a></li>
+<li><a href="https://xejarque.github.io/ZephtaCore/"><small>Firmware</small><b>ZephtaCore</b><span>Parte de ZephCore, habla MeshCore y Meshtastic, y puede alojar una BBS.</span></a></li>
+<li><a href="https://xejarque.github.io/nexus-android/"><small>App de móvil</small><b>MeshtaCore para Android</b><span>Mensajes, nodos y mapa de las dos redes, con diagnóstico de radio.</span></a></li>
+<li><a href="https://xejarque.github.io/Remote-Terminal-for-MeshCore/"><small>Servidor web</small><b>RemoteTerm</b><span>Deja la radio en casa y úsala desde el navegador.</span></a></li>
+<li><a href="https://xejarque.github.io/zephbbs-app/"><small>App gráfica</small><b>ZephBBS</b><span>Tablones, correo y partidas en una BBS por radio. Con demo.</span></a></li>
+</ul></section>
+</main>
+<footer class="pie"><div class="w"><p>Licencia <a href="https://github.com/xejarque/zephbbs-cli/blob/main/LICENSE">MIT</a>. La letra es DejaVu Sans Mono. Capturas con datos de ejemplo.</p><p>Proyecto independiente, no afiliado a MeshCore ni a Meshtastic. Meshtastic® is a registered trademark of Meshtastic LLC.</p></div></footer>
 <script src="pantallas.js"></script>
+<script src="escena.js"></script>
 <script>
 const T={"ambar":"Ámbar","fosforo":"Fósforo verde","hielo":"Azul hielo","synthwave":"Synthwave","blanco":"Blanco"},$=i=>document.getElementById(i),R=document.documentElement,mq=matchMedia('(max-width:760px)');
 let act='tablones',vez=0;
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-function pinta(k){$('tv').innerHTML=PANTALLAS[mq.matches?'estrecha':'ancha'][k].map(r=>r.map(([t,c,b])=>c||b?'<s class="'+(c?'c-'+c:'')+(b?' b-'+b:'')+'">'+esc(t)+'</s>':esc(t)).join('')).join('\n')}
+const html=p=>p.map(r=>r.map(([t,c,b])=>c||b?'<s class="'+(c?'c-'+c:'')+(b?' b-'+b:'')+'">'+esc(t)+'</s>':esc(t)).join('')).join('\n');
+function pinta(k){$('tv').innerHTML=html(PANTALLAS[mq.matches?'estrecha':'ancha'][k])}
+for(const e of document.querySelectorAll('[data-mini]'))e.innerHTML=html(PANTALLAS.estrecha[e.dataset.mini]);
 function ver(k){vez++;act=k;for(const b of document.querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',b.dataset.p===k);$('tv').setAttribute('aria-label','Pantalla de zbbs, modo demostración: '+document.querySelector('[data-p="'+k+'"]').textContent.slice(2));pinta(k)}
 document.querySelector('.teclas').onclick=e=>{const b=e.target.closest('[data-p]');if(b)ver(b.dataset.p)};
 mq.onchange=()=>pinta(act);
-function tema(k){if(!T[k])return;R.dataset.tema=k;$('tema').textContent='Tema: '+T[k];try{localStorage.setItem('zbbs-cli-tema',k)}catch{}}
+function tema(k){if(!T[k])return;R.dataset.tema=k;$('tema').textContent='Tema: '+T[k];for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t===k);try{localStorage.setItem('zbbs-cli-tema',k)}catch{}}
 const sig=()=>{const l=Object.keys(T);tema(l[(l.indexOf(R.dataset.tema)+1)%l.length])};
-$('tema').onclick=sig;try{tema(localStorage.getItem('zbbs-cli-tema'))}catch{}
+$('tema').onclick=sig;for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>tema(b.dataset.t);try{tema(localStorage.getItem('zbbs-cli-tema'))}catch{}
 const M={1:'tablones',3:'correo',4:'novedades',5:'radio',7:'mapa',8:'ajustes'};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(M[e.key])ver(M[e.key]);else if(e.key==='t')sig()});
-$('copiar').onclick=async()=>{try{await navigator.clipboard.writeText($('orden').textContent);$('copiar').textContent='Copiado'}catch{getSelection().selectAllChildren($('orden'));$('copiar').textContent='Pulsa Ctrl+C'}};
+for(const b of document.querySelectorAll('[data-copia]'))b.onclick=async()=>{const c=b.previousElementSibling;try{await navigator.clipboard.writeText(c.textContent);b.textContent='Copiado'}catch{getSelection().selectAllChildren(c);b.textContent='Pulsa Ctrl+C'}};
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)ver('tablones');else{pinta('arranque');const v=vez;setTimeout(()=>{if(v===vez)ver('tablones')},1800)}
 </script>
 </body></html>
