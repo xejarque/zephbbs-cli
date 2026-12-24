@@ -191,7 +191,7 @@ const ES: Record<string, string> = {
   '{n} boards': '{n} tablones',
   '{n} nbrs': '{n} vecinos',
   // splash
-  'Z E P H C O R E   B B S   T E R M I N A L': 'T E R M I N A L   Z E P H C O R E   B B S',
+  'Z E P H C O R E   B B S   T E R M I N A L': 'T E R M I N A L   Z B B S',
   // help
   help: 'ayuda',
   NAVIGATION: 'NAVEGACIÓN',

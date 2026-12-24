@@ -1,3 +1,5 @@
+<img src="assets/brand/zbbs-logo.svg" alt="ZBBS" width="260">
+
 # ZBBS · cliente de terminal
 
 Una BBS retro por radio LoRa, desde tu terminal: tablones, correo, boletines y arte ANSI a través de la
@@ -5,13 +7,13 @@ malla [MeshCore](https://meshcore.co.uk), sin Internet.
 
 ```
   ZBBS  Demo · conectado                                                                                        F4 Radio · 2 nuevos
- ███████╗██████╗ ██████╗ ███████╗  ╭───────────────────── tablones · 2 ──────────────────────╮ ╭─ Companion · Estado ──────────────╮
- ╚══███╔╝██╔══██╗██╔══██╗██╔════╝  │                                                         │ │ Equipo     Companion de demo      │
-   ███╔╝ ██████╔╝██████╔╝███████╗  │    ID   TABLÓN    MENSAJES                              │ │ Radio      —                      │
-  ███╔╝  ██╔══██╗██╔══██╗╚════██║  │  ─────────────────────────────────────────────────────  │ │ Batería    —  ·  —                │
- ███████╗██████╔╝██████╔╝███████║  │  ▸ 1    general   2                                     │ │ RX  SNR — · RSSI —                │
- ╚══════╝╚═════╝ ╚═════╝ ╚══════╝  │    2    radio     1                                     │ │ Tráfico    0 tramas observadas    │
-     ZephCore  ·  LoRa mesh        │                                                         │ │                                   │
+                                   ╭───────────────────── tablones · 2 ──────────────────────╮ ╭─ Companion · Estado ──────────────╮
+ █▀▀▀▀▀▀▀▀█  ██▀▀█▄ ██▀▀█▄ ▄█▀▀▀▀  │                                                         │ │ Equipo     Companion de demo      │
+ ████▀▀▄▄██  ██▄▄█▀ ██▄▄█▀ ▀█▄▄▄   │    ID   TABLÓN    MENSAJES                              │ │ Radio      —                      │
+ █▀  ▀▀████  ██  ██ ██  ██     ██  │  ─────────────────────────────────────────────────────  │ │ Batería    —  ·  —                │
+ ▀██▀▀▀▀▀▀▀  ▀▀▀▀▀  ▀▀▀▀▀  ▀▀▀▀▀   │  ▸ 1    general   2                                     │ │ RX  SNR — · RSSI —                │
+                                   │    2    radio     1                                     │ │ Tráfico    0 tramas observadas    │
+     ZephtaCore  ·  LoRa mesh      │                                                         │ │                                   │
                                    │                                                         │ │                                   │
  BBS                               │                                                         │ ╰───────────────────────────────────╯
 │ 1 Tablones                       │                                                         │
@@ -35,9 +37,12 @@ malla [MeshCore](https://meshcore.co.uk), sin Internet.
                                    │                                                         │ │ Ver lo último                     │
                                    │                                                         │ ╰───────────────────────────────────╯
                                    ╰─────────────────────────────────────────────────────────╯
- tablones  ·  2 tablones
+ tablones  ·  tablón / general
  <enter> Abrir  <esc> Volver  <p> publicar  <←> Menú  <?> Ayuda  <:> Vista  <r> Refrescar  </> Filtro  <q> Salir
+
 ```
+
+Tiene [web propia](https://xejarque.github.io/zephbbs-cli/), con pantallas que se pueden recorrer. Existe también una [app gráfica](https://xejarque.github.io/zephbbs-app/) para la misma BBS, con partidas de ajedrez y damas.
 
 ## Instalación
 
@@ -130,7 +135,7 @@ no ofrece chat de canales.
 
 ### Tu repetidor y la malla
 
-En **Nodo** (tecla `9`) eliges tu repetidor de la lista: nunca se elige solo. El que parece alojar la BBS
+En **Malla → Nodo** (también con la tecla `9`) eliges tu repetidor de la lista: nunca se elige solo. El que parece alojar la BBS
 aparece el primero. Se entra como invitado, sin contraseña.
 
 | Sección | Qué ofrece |
@@ -157,6 +162,12 @@ Si tu repetidor tiene contraseña de invitado, entra por **Admin** con la de adm
   los de los tablones salen recortados.
 - Cada 5 minutos la app mira si hay correo o mensajes nuevos, y avisa con un sonido.
 - Lo que lees se guarda en tu ordenador: si la BBS no responde, se muestra la copia y se indica de cuándo es.
+  La copia incluye tu correo privado y no está cifrada.
+
+### Explorar
+
+Reúne la galería de arte ANSI y otros medios, el tiempo, la actividad solar, las noticias, los récords y
+los usuarios registrados. Lo que aparece depende de lo que publique cada BBS.
 
 ### Aspecto
 
@@ -235,6 +246,16 @@ bun run typecheck   # tipos
 - `packages/bbs-core/` el protocolo `@B1:` y el cliente de la BBS
 
 Los textos se escriben en inglés con `t('…')` y se traducen en `apps/tui/src/i18n.ts`.
+
+## Proyectos relacionados
+
+- [Meshtacore](https://xejarque.github.io/meshtacore-firmware/). Firmware. Parte de Meshtastic y le añade MeshCore en la misma radio, comandos por radio y herramientas para nodos remotos.
+- [ZephtaCore](https://xejarque.github.io/ZephtaCore/). Firmware. Parte de ZephCore, compatible con MeshCore, y le añade Meshtastic. Puede alojar una BBS dentro del repetidor.
+- [MeshtaCore para Android](https://xejarque.github.io/nexus-android/). App de móvil. Mensajes, nodos y mapa de las dos redes, con diagnóstico de radio y administración de repetidores.
+- [RemoteTerm](https://xejarque.github.io/Remote-Terminal-for-MeshCore/). Servidor web. Deja la radio en casa y úsala desde el navegador. Este fork entiende los dos firmwares.
+- [ZephBBS](https://xejarque.github.io/zephbbs-app/). App gráfica para entrar en la BBS por radio: tablones, correo y partidas. Tiene demo en el navegador.
+
+No está afiliado a MeshCore ni a Meshtastic®, marca registrada de Meshtastic LLC.
 
 ## Licencia
 

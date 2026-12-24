@@ -213,7 +213,7 @@ describe('home menu', () => {
   test('resizing preserves monitoring and keeps the selected section reachable', async () => {
     const ui = await boots({ startView: 'menu', width: 132, height: 32 });
     const wide = (await ui.frame()).split('\n');
-    expect(wide[1]).toContain('███████╗');
+    expect(wide[2]).toContain('█▀▀▀▀▀▀▀▀█  ██▀▀█▄ ██▀▀█▄ ▄█▀▀▀▀');
     const menuNumbers = wide.flatMap((line) => Array.from(line.slice(0, 34).matchAll(/\b[1-8](?= [A-Z])/g), (match) => match[0]));
     expect(menuNumbers).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
     ui.resize(44, 18);
