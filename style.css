@@ -1,0 +1,53 @@
+/* zbbs. Paletas de apps/tui/src/theme.ts. */
+@font-face{font-family:DV;src:url(fonts/DejaVuSansMono.woff2);font-display:swap}
+@font-face{font-family:DV;src:url(fonts/DejaVuSansMono-Bold.woff2);font-weight:700;font-display:swap}
+:root,[data-tema=ambar]{--bg:#0b0600;--fg:#ffb000;--val:#ffe0a3;--dim:#d1ac69;--fnt:#5a3e00;--brd:#d99600;--sel:#3c280b;--hot:#ffd866;--key:#ffa55f;--red:#ff7272;--pan:#241700;--sh:#000}
+[data-tema=fosforo]{--bg:#020a04;--fg:#3dff7a;--val:#b9ffd0;--dim:#72c48d;--fnt:#0f5a28;--brd:#2bd95f;--sel:#133921;--hot:#ffb000;--key:#63bcff;--red:#ff7272;--pan:#07240f;--sh:#000}
+[data-tema=hielo]{--bg:#020812;--fg:#58c8ff;--val:#d4f0ff;--dim:#8abeda;--fnt:#14405c;--brd:#3fb0e8;--sel:#15334d;--hot:#ffffff;--key:#8affc8;--red:#ff7979;--pan:#0a1f33;--sh:#000}
+[data-tema=synthwave]{--bg:#12061f;--fg:#ff89e0;--val:#f6e6ff;--dim:#c7a2dc;--fnt:#4f2a6b;--brd:#c774e8;--sel:#3d2450;--hot:#ffe66d;--key:#5ef2ff;--red:#ff8181;--pan:#26103d;--sh:#000}
+[data-tema=blanco]{--bg:#0c0c0c;--fg:#d8d8d8;--val:#ffffff;--dim:#b5b5b5;--fnt:#4a4a4a;--brd:#b4b4b4;--sel:#333333;--hot:#ffcf5c;--key:#8ac6ff;--red:#ff8181;--pan:#202020;--sh:#000}
+*{box-sizing:border-box}
+html{background:var(--bg);color-scheme:dark;scroll-padding-top:3.5rem}
+body{margin:0;font:16px/1.6 DV,Menlo,Consolas,"DejaVu Sans Mono",monospace;color:var(--val);background:var(--bg);font-variant-ligatures:none}
+a{color:var(--key);text-underline-offset:3px}
+a:hover{background:var(--key);color:var(--bg)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+h1,h2,p,dl,dd,pre,ul{margin:0;font:inherit}
+.barra{position:sticky;top:0;z-index:2;background:var(--pan);color:var(--dim);display:flex;flex-wrap:wrap;gap:0 3ch;padding:.45rem 2ch}
+.barra b{color:var(--hot)}
+.barra a{color:var(--val);text-decoration:none}.barra a:hover{color:var(--bg)}
+.barra .fin{margin-left:auto}
+.sesion{padding:3rem 2ch 0}
+.cmd{color:var(--dim)}.cmd b{color:var(--fg);font-weight:400}
+h1{color:var(--fg);font-weight:700;font-size:clamp(1.5rem,3.6vw,2.6rem);line-height:1.25;margin:1.2rem 0;max-width:30ch}
+.sesion>p{max-width:78ch}
+.inst{margin:1.6rem 0 0;display:flex;flex-wrap:wrap;max-width:110ch;border:1px solid var(--brd)}
+.inst code{flex:1 1 40ch;padding:.8rem 1.5ch;overflow-x:auto;white-space:pre;color:var(--hot)}
+code{font:inherit}
+button{font:inherit;cursor:pointer;color:var(--val);background:none;border:0}
+.inst button{padding:.8rem 2ch;background:var(--fg);color:var(--bg)}
+.inst button:hover{background:var(--val)}
+.nota{color:var(--dim);margin-top:.7rem}
+.tele{margin:2.6rem 0 0;border-block:1px solid var(--fnt);padding:1rem 0 1.2rem}
+.teclas{display:flex;flex-wrap:wrap;gap:.2rem 1ch;padding:0 2ch 1rem}
+.teclas button{padding:.15rem 1ch}
+.teclas button i{font-style:normal;color:var(--key)}
+.teclas button:hover{background:var(--sel)}
+.teclas button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.teclas button[aria-pressed=true] i{color:inherit}
+#tv{font-size:min(16px,calc((100vw - 4ch)/132/.6021));line-height:1.18;padding:0 2ch;margin:0 auto;width:max-content;max-width:100%;overflow:hidden;white-space:pre;min-height:calc(34*1.18em)}
+#tv s{text-decoration:none}
+.c-fg{color:var(--fg)}.c-val{color:var(--val)}.c-dim{color:var(--dim)}.c-fnt{color:var(--fnt)}.c-hot{color:var(--hot)}.c-key{color:var(--key)}.c-red{color:var(--red)}.c-bg{color:var(--bg)}.b-pan{background:var(--pan)}.b-sel{background:var(--sel)}.b-hot{background:var(--hot)}.b-sh{background:var(--sh)}
+.man{padding:3.5rem 2ch 0;max-width:112ch;margin:auto}
+.cab{display:flex;justify-content:space-between;gap:2ch;color:var(--dim)}
+.man section{margin-top:2.4rem}
+.man h2{color:var(--fg);font-weight:700}
+.man section>:not(h2){margin-left:7ch}
+.man p+p,.man p+dl,.man dl+p,.man pre+p,.man p+pre,.man ul+p{margin-top:1em}
+dl>div{margin-top:.75em}
+dt{color:var(--hot)}dd{margin-left:7ch}
+.man pre{color:var(--fg);overflow-x:auto}
+.man b{color:var(--fg);font-weight:400}
+.man .par{display:grid;grid-template-columns:1fr 1fr;gap:0 5ch}
+.pie{margin:4rem auto 0;padding:1.2rem 2ch 3rem;max-width:112ch;color:var(--dim)}
+@media(max-width:760px){body{font-size:15px}.man section>:not(h2){margin-left:2ch}dd{margin-left:3ch}.man .par{grid-template-columns:1fr}.cab span:nth-child(2){display:none}.barra .sec{display:none}#tv{font-size:min(16px,calc((100vw - 4ch)/48/.6021));min-height:calc(30*1.18em)}}
