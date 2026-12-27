@@ -7,6 +7,7 @@ import { newsPreview } from './news.ts';
 import { panel } from './panel.ts';
 import type { RadioSession } from './radio.ts';
 import { newMessages } from './radio-view.ts';
+import { plain as safe } from './text.ts';
 import { theme } from './theme.ts';
 
 export interface MonitorState {
@@ -19,7 +20,6 @@ export interface MonitorState {
   link: string;
 }
 
-const safe = (value: string): string => value.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu, ' ');
 const stat = (label: string, value: string): Line => [[label.padEnd(10) + ' ', theme.dim], [value, theme.value]];
 const dbm = (value: number | undefined): string => measurement(value || NaN, 'dBm');
 
@@ -50,7 +50,7 @@ function bbsCounts(hello: BbsHelloInfo | null): string {
 function bbsState({ bbs, hello, stationName }: MonitorState): Line[] {
   const access = hello?.access === 'open' ? t('open') : hello?.access === 'private' ? t('private') : hello?.access;
   return [
-    stat(t('Station'), hello ? `${safe(stationName || hello.nodeName)} [${access}]` : safe(stationName ?? '—')),
+    stat(t('Station'), `${safe(stationName || bbs?.name || '—')}${hello ? ` [${access}]` : ''}`),
     [[bbsCounts(hello), theme.value]],
     stat(t('Battery'), `${volts(bbs?.batteryMv ?? 0)}  ·  ${bbs ? duration(bbs.uptimeSecs) : '—'}`),
     [[bbsSignal(bbs), theme.value]],
@@ -119,7 +119,7 @@ export function monitorRail(state: MonitorState, width: number, height: number):
 export function monitorBand(state: MonitorState, width: number, hasRoom: boolean): Line[] {
   const c = state.companion;
   const b = state.bbs;
-  const bbsName = safe(state.stationName || state.hello?.nodeName || '—');
+  const bbsName = safe(state.stationName || b?.name || '—');
   const local: Line = [[safe(c.name || state.link), theme.value],
     [c.frequencyMhz ? ` · ${c.frequencyMhz} MHz` : '', theme.dim]];
   const activity = channelActivity(state.radio, 2);

@@ -237,7 +237,7 @@ describe('GattBbsTransport', () => {
     expect(new TextDecoder().decode(frame.subarray(8))).toBe('@B1:HELLO:1');
   });
 
-  test('NUS session learns contacts, selects the first as target and notifies', async () => {
+  test('NUS session learns contacts, targets none by itself and notifies', async () => {
     const t = new FakeGattTransport();
     await t.openNus();
     expect(t.mode).toBe('ble-nus');
@@ -250,7 +250,7 @@ describe('GattBbsTransport', () => {
     t.feedNus(nusContactPacket([1, 2, 3, 4, 5, 6], 'Repeater renamed'));
 
     expect(t.getContacts().map((c) => c.name)).toEqual(['Repeater renamed', 'Other']);
-    expect(t.getTargetContact()).toBe('010203040506');
+    expect(t.getTargetContact()).toBe('');
     expect(seen).toEqual([1, 2, 2]);
   });
 
@@ -375,4 +375,57 @@ describe('GattBbsTransport', () => {
     t.feedNus(incoming);
     expect(lines).toEqual(['hi']);
   });
+});
+
+test('room login, signed posts and writes are isolated from the selected BBS', async () => {
+  const link = new FakeGattTransport();
+  await link.openNus();
+  const pk = [1, 2, 3, 4, 5, 6];
+  const key = '010203040506';
+  const contact = nusContactPacket(pk, 'Club');
+  contact[33] = 3;
+  link.feedNus(contact);
+  link.setTargetContact('eeeeeeeeeeee');
+  const login = link.enterRoom(key, 'abc');
+  await flush();
+  link.feedNus(Uint8Array.of(PACKET_DEVICE_TIME, 0, 0, 0, 0));
+  await flush();
+  expect(link.written.at(-1)?.[0]).toBe(0x1a);
+  link.feedNus(Uint8Array.of(6, 0, 1, 0, 0, 0, 0, 0, 0, 0));
+  await flush();
+  link.feedNus(Uint8Array.of(0x85, 0, ...pk, 0, 0, 0, 0, 2, 2));
+  expect(await login).toBe(true);
+  const post = [0xff, 2, 1, 0, 0, 0, 0xaa, 0xbb, 0xcc, 0xdd, ...utf8Encode('hola')];
+  link.feedNus(Uint8Array.of(7, 9, 9, 9, 9, 9, 9, ...post));
+  link.feedNus(Uint8Array.of(0x10, 0, 0, 0, ...pk, ...post));
+  expect(link.roomMessages(key)).toEqual([{ author: 'aabbccdd', text: 'hola' }]);
+  await link.postRoom(key, 'reply');
+  expect([...link.written.at(-1)!.slice(7, 13)]).toEqual(pk);
+  expect(link.getTargetContact()).toBe('eeeeeeeeeeee');
+  await link.disconnect();
+  expect(link.roomMessages(key)).toBeUndefined();
+  await expect(link.postRoom(key, 'later')).rejects.toThrow();
+});
+
+test('live NUS adverts only show a room or BBS after the Companion confirms the key', async () => {
+  const link = new FakeGattTransport();
+  await link.openNus();
+  link.feedNus(Uint8Array.of(PACKET_CONTACT_END));
+  const contact = nusContactPacket([1, 2, 3, 4, 5, 6], 'Test ZBBS');
+  contact[33] = 1;
+  contact[0] = 0x8a;
+  link.feedNus(contact);
+  await flush();
+  expect([...link.written.at(-1)!]).toEqual([0x1e, ...contact.slice(1, 33)]);
+  expect(link.getContacts()).toEqual([]);
+  contact[0] = PACKET_CONTACT;
+  link.feedNus(contact);
+  expect(link.getContacts()[0]?.name).toBe('Test ZBBS');
+  const room = nusContactPacket([6, 5, 4, 3, 2, 1], 'Club');
+  room[33] = 3;
+  room[0] = 0x8a;
+  link.feedNus(room);
+  await flush();
+  expect([...link.written.at(-1)!]).toEqual([0x1e, ...room.slice(1, 33)]);
+  expect(link.getContacts()).toHaveLength(1);
 });

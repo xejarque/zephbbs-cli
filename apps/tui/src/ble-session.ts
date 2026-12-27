@@ -1,6 +1,7 @@
 import { BbsClient } from 'bbs-core';
 import { selectBbs } from './bbs-flow.ts';
 import { type ConnectUi, ConnectView } from './connect-screen.ts';
+import { explain } from './errors.ts';
 import type { FullScreen } from './full-screen.ts';
 import { t } from './i18n.ts';
 import { type DiscoveredDevice, NobleBleTransport } from './noble-ble-transport.ts';
@@ -13,6 +14,7 @@ const SCAN_SOUND_MS = 2200;
 export interface BleOptions {
   device?: string;
   bbs?: string;
+  rooms?: boolean;
 }
 
 export interface BbsSession {
@@ -30,7 +32,11 @@ export async function connectBle(options: BleOptions, screen: FullScreen): Promi
   // Subscribe before BLE starts draining messages, including while the BBS is dialling.
   const radio = new RadioSession(transport);
   try {
-    await linkCompanion(transport, view, options.device);
+    await linkCompanion(transport, view, options);
+    if (options.rooms) {
+      transport.setTargetContact('');
+      return { client: new BbsClient(transport, { serialize: true }), radio };
+    }
     const bbs = await selectBbs(screen, transport, { wanted: options.bbs });
     if (bbs) return { client: new BbsClient(transport, { serialize: true }), radio };
     radio.stop();
@@ -39,20 +45,20 @@ export async function connectBle(options: BleOptions, screen: FullScreen): Promi
   } catch (err) {
     radio.stop();
     await transport.disconnect().catch(() => undefined);
-    await view.fail(err instanceof Error ? err.message : String(err));
+    await view.fail(explain(err));
     throw err;
   }
 }
 
-async function linkCompanion(transport: NobleBleTransport, ui: ConnectUi, wanted?: string): Promise<void> {
+async function linkCompanion(transport: NobleBleTransport, ui: ConnectUi, options: BleOptions): Promise<void> {
   ui.stage('scan', `${SCAN_MS / 1000}s`);
   const stopSound = keepPlaying('loading', SCAN_SOUND_MS);
   const found = await transport.scan(SCAN_MS).finally(stopSound);
-  const device = await chooseDevice(found, ui, wanted);
+  const device = await chooseDevice(found, ui, options.device);
   transport.selectDevice(device.id);
 
   ui.stage('connect', device.name);
-  await transport.connect(() => ui.chooseLink());
+  await transport.connect(options.rooms ? async () => 'ble-nus' : () => ui.chooseLink());
 }
 
 async function chooseDevice(found: DiscoveredDevice[], ui: ConnectUi, wanted?: string): Promise<DiscoveredDevice> {
@@ -60,5 +66,5 @@ async function chooseDevice(found: DiscoveredDevice[], ui: ConnectUi, wanted?: s
   if (matches.length === 0) {
     throw new Error(wanted ? t('No BLE device matching "{wanted}" found.', { wanted }) : t('No BLE Companion found.'));
   }
-  return matches.length === 1 ? matches[0]! : ui.chooseDevice(matches);
+  return wanted && matches.length === 1 ? matches[0]! : ui.chooseDevice(matches);
 }

@@ -1,5 +1,5 @@
 import { SYSOP_DELETE_COMMAND, SYSOP_ROLE_PROBE } from './protocol.ts';
-import type { BbsTransport, BbsTransportStatus } from './transport.ts';
+import { BbsReplyTimeout, type BbsTransport, type BbsTransportStatus } from './transport.ts';
 
 export type NativeBleInvoker = (request: Record<string, unknown>) => Promise<Record<string, unknown>>;
 
@@ -9,6 +9,9 @@ export type NativeBleInvoker = (request: Record<string, unknown>) => Promise<Rec
  */
 export class NativeBleTransport implements BbsTransport {
   readonly mode = 'ble-native';
+  requestSession = {};
+  /** True for a bridge that hands over one frame per request: whole texts would lose the rest. */
+  singleReplyOnly = true;
   status: BbsTransportStatus = 'disconnected';
   private listeners = new Set<(line: string) => void>();
   private invoker: NativeBleInvoker | null = null;
@@ -23,6 +26,7 @@ export class NativeBleTransport implements BbsTransport {
   }
 
   setConnected(connected: boolean): void {
+    this.requestSession = {};
     this.status = connected ? 'connected' : 'disconnected';
   }
 
@@ -40,7 +44,7 @@ export class NativeBleTransport implements BbsTransport {
         await this.invoker({ op: 'ble_disconnect' });
       }
     } finally {
-      this.status = 'disconnected';
+      this.setConnected(false);
     }
   }
 
@@ -56,7 +60,7 @@ export class NativeBleTransport implements BbsTransport {
       throw new Error('Native BLE bridge unavailable.');
     }
     if (this.status !== 'connected') {
-      throw new Error('BLE Companion is not connected.');
+      throw new Error('El Companion no está conectado.');
     }
 
     const parts = line.startsWith('@B1:') ? line.slice(4).split(':') : [];
@@ -69,14 +73,22 @@ export class NativeBleTransport implements BbsTransport {
       seq,
       timeoutMs: this.timeoutMs,
       ...(expectedContactPk === undefined ? {} : { expectedContactPk }),
+    }).catch((error: unknown) => {
+      const message = error instanceof Error ? error.message : String(error);
+      if (message === `El Companion no respondió a tiempo (secuencia ${seq}).`) {
+        throw new BbsReplyTimeout(message);
+      }
+      throw error;
     });
 
-    const replyLine = typeof res?.line === 'string' ? res.line : '';
-    if (!replyLine) {
-      throw new Error('Empty BLE reply from native bridge.');
+    // A long reply comes as its PART frames, which the client joins.
+    const frames = Array.isArray(res?.lines) ? res.lines : [res?.line];
+    const replyLines = frames.filter((frame): frame is string => typeof frame === 'string' && frame !== '');
+    if (replyLines.length === 0) {
+      throw new Error('El puente Bluetooth devolvió una respuesta vacía.');
     }
-    for (const cb of this.listeners) {
-      cb(replyLine);
+    for (const replyLine of replyLines) {
+      for (const cb of this.listeners) cb(replyLine);
     }
   }
 }
