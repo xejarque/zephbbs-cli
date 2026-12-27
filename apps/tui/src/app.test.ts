@@ -3,12 +3,12 @@ import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createTestRenderer } from '@opentui/core/testing';
-import { BbsClient, CompanionChannelError, type CompanionChannelMessage, MockTransport } from 'bbs-core';
+import { BbsClient, GattBbsTransport, CompanionChannelError, type CompanionChannelMessage, MockTransport, mailTextMax, postTextMax } from 'bbs-core';
 import { App } from './app.ts';
 import { RadioSession } from './radio.ts';
 import { initSettings } from './settings.ts';
 
-interface BootOptions { startView?: string; locale?: 'en' | 'es'; transport?: MockTransport; width?: number; height?: number; radio?: RadioSession }
+interface BootOptions { changeBbs?: () => void; startView?: string; locale?: 'en' | 'es'; transport?: MockTransport | GattBbsTransport; width?: number; height?: number; radio?: RadioSession }
 
 async function boot(options: BootOptions = {}) {
   const configPath = join(mkdtempSync(join(tmpdir(), 'zephbbs-tui-test-')), 'config.json');
@@ -27,7 +27,7 @@ async function boot(options: BootOptions = {}) {
     () => {
       quit = true;
     },
-    { startView: options.startView ?? 'boards', radio: options.radio },
+    { changeBbs: options.changeBbs, startView: options.startView ?? 'boards', radio: options.radio },
   );
   await app.start();
   const frame = async () => {
@@ -213,7 +213,7 @@ describe('home menu', () => {
   test('resizing preserves monitoring and keeps the selected section reachable', async () => {
     const ui = await boots({ startView: 'menu', width: 132, height: 32 });
     const wide = (await ui.frame()).split('\n');
-    expect(wide[2]).toContain('█▀▀▀▀▀▀▀▀█  ██▀▀█▄ ██▀▀█▄ ▄█▀▀▀▀');
+    expect(wide[1]).toContain('███████╗');
     const menuNumbers = wide.flatMap((line) => Array.from(line.slice(0, 34).matchAll(/\b[1-8](?= [A-Z])/g), (match) => match[0]));
     expect(menuNumbers).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
     ui.resize(44, 18);
@@ -552,6 +552,22 @@ describe('loading over a slow radio', () => {
     expect(frame).not.toContain('Welcome to ZephCore');
   });
 
+  test('going back to a view left while loading reads it again', async () => {
+    const t = await boots({ transport: slow(), startView: 'menu' });
+    await t.type('1');
+    await t.frame();
+    await t.type(':mail');
+    t.mockInput.pressEnter();
+    await answer();
+    await answer();
+    t.mockInput.pressEscape();
+    await t.frame();
+    await answer();
+    const frame = await t.frame();
+    expect(frame).toContain('general');
+    expect(frame).not.toContain('Waiting for radio');
+  });
+
   test('a filter without matches says so', async () => {
     const t = await boots();
     await t.type('/zzzz');
@@ -600,7 +616,7 @@ describe('boards that span several pages', () => {
 });
 
 describe('writing mail', () => {
-  test('suggests users and enter takes the highlighted one', async () => {
+  test('suggests users and enter takes the one chosen with the arrows', async () => {
     const t = await boots({ startView: 'mail' });
     await t.frame();
     await t.type('n');
@@ -608,12 +624,95 @@ describe('writing mail', () => {
     expect(open).toContain('SysOp');
     expect(open).toContain('tab complete');
     await t.type('ea3');
+    expect(await t.frame()).toContain('EA3ZEP');
+    t.mockInput.pressArrow('down');
     expect(await t.frame()).toContain('▸ EA3ZEP');
     t.mockInput.pressEnter();
     await t.frame();
     await t.type('hi');
     t.mockInput.pressEnter();
     expect(await t.frame()).toContain('sent to EA3ZEP');
+  });
+});
+
+describe('what is typed is what is sent', () => {
+  /** Refuses to send while `down`, and keeps every line. */
+  class Recorder extends MockTransport {
+    down = false;
+    readonly lines: string[] = [];
+    override async sendLine(line: string): Promise<void> {
+      this.lines.push(line);
+      if (this.down) throw new Error('radio down');
+      await super.sendLine(line);
+    }
+  }
+  const sent = (transport: Recorder, command: string) => transport.lines.filter((line) => line.startsWith(`@B1:${command}:`));
+
+  test('mail goes to the typed name, not to a longer one that matches', async () => {
+    const transport = new Recorder();
+    const t = await boots({ startView: 'mail', transport });
+    await t.frame();
+    await t.type('n');
+    await t.frame();
+    await t.type('EA3');
+    t.mockInput.pressEnter();
+    await t.type('private');
+    t.mockInput.pressEnter();
+    await t.frame();
+    expect(sent(transport, 'MAIL_SEND')[0]).toEndWith(':EA3:private');
+  });
+
+  test('a post that could not be sent is offered again, until it goes out', async () => {
+    const transport = new Recorder();
+    const t = await boots({ transport });
+    await t.frame();
+    transport.down = true;
+    await t.type('plong text');
+    t.mockInput.pressEnter();
+    expect(await t.frame()).toContain('radio down');
+    t.mockInput.pressEscape();
+    await t.frame();
+    transport.down = false;
+    await t.type('p');
+    expect(await t.frame()).toContain('long text');
+    t.mockInput.pressEnter();
+    expect(await t.frame()).toContain('posted #3');
+    t.mockInput.pressEscape();
+    await t.frame();
+    await t.type('p');
+    expect(await t.frame()).not.toContain('long text');
+  });
+
+  test('posts and mail count bytes and refuse to go over the limit', async () => {
+    const transport = new Recorder();
+    const t = await boots({ transport });
+    await t.frame();
+    await t.type('p');
+    const max = postTextMax(1);
+    t.renderer.keyInput.processPaste(new TextEncoder().encode('ñ'.repeat(max)));
+    expect(await t.frame()).toContain(`${2 * max}/${max} bytes`);
+    t.mockInput.pressEnter();
+    await t.frame();
+    expect(sent(transport, 'POST')).toEqual([]);
+    t.mockInput.pressEscape();
+    await t.frame();
+    await t.type(':mail');
+    t.mockInput.pressEnter();
+    await t.frame();
+    await t.type('n');
+    expect(await t.frame()).not.toContain(' bytes');
+    await t.type('SysOp');
+    t.mockInput.pressEnter();
+    expect(await t.frame()).toContain(`0/${mailTextMax('SysOp')} bytes`);
+  });
+
+  test('every prompt takes pasted text, without its final line break', async () => {
+    const t = await boots();
+    await t.frame();
+    await t.type(':');
+    t.renderer.keyInput.processPaste(new TextEncoder().encode('mail\r\n'));
+    t.mockInput.pressEnter();
+    expect(await t.frame()).toContain('mail · 2');
   });
 });
 
@@ -786,12 +885,15 @@ describe('message headers', () => {
     const t = await boots();
     await t.frame();
     await t.type('p');
-    await t.type(Array.from({ length: 40 }, (_, i) => `palabra${i}`).join(' '));
+    // As long as a post can be.
+    await t.type(Array.from({ length: 13 }, (_, i) => `palabra${i}`).join(' '));
     t.mockInput.pressEnter();
-    await t.frame();
+    expect(await t.frame()).toContain('posted #3');
     t.mockInput.pressEnter(); // closes the notice
     t.mockInput.pressEnter();
-    const lines = (await t.frame()).split('\n');
+    const frame = await t.frame();
+    expect(frame).not.toContain('Your message');
+    const lines = frame.split('\n');
     const wrapped = lines.filter((l) => l.includes('│ palabra') || l.includes('│ ') && /palabra\d+/.test(l));
     expect(wrapped.length).toBeGreaterThan(1);
   });
@@ -871,4 +973,39 @@ describe('settings', () => {
     await t.frame();
     expect(existsSync(t.configPath)).toBe(false);
   });
+});
+
+test('the BBS picker is visible and reachable from the workspace', async () => {
+  let changes = 0;
+  const ui = await boots({ changeBbs: () => changes++, locale: 'es' });
+  expect(await ui.frame()).toContain('Cambiar BBS');
+  await ui.type(':bbs');
+  ui.mockInput.pressEnter();
+  await ui.frame();
+  expect(changes).toBe(1);
+});
+
+
+test('rooms start without a BBS or a greeting and appear as the NUS list arrives', async () => {
+  class RoomsLink extends GattBbsTransport {
+    lines: string[] = [];
+    async connect() { await this.startNusSession(async () => {}); }
+    async disconnect() { this.clearLink(); }
+    async sendLine(line: string) { this.lines.push(line); }
+    hearRoom() {
+      const frame = new Uint8Array(148);
+      frame[0] = 3;
+      frame.fill(7, 1, 33);
+      frame[33] = 3;
+      frame.set(new TextEncoder().encode('Club Test'), 100);
+      this.handleNusPacket(frame);
+    }
+  }
+  const link = new RoomsLink();
+  link.setTargetContact('');
+  const ui = await boots({ startView: 'rooms', transport: link });
+  link.hearRoom();
+  expect(await ui.frame()).toContain('Club Test');
+  expect(link.getTargetContact()).toBe('');
+  expect(link.lines).toEqual([]);
 });

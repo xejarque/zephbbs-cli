@@ -88,14 +88,16 @@ mc.bbs.enable on
 advert
 ```
 
-> **El nombre debe contener `ZBBS`.** El cliente solo lista esas BBS (así descarta otros nodos de la malla).
+> **El nombre debe contener `ZBBS`.** El cliente solo lista esas BBS (así descarta otros nodos de la malla), incluidas
+> las privadas, las de solo lectura y las alcanzadas por Meshtastic `(MT)`. Un repetidor con firmware anterior
+> (sufijo `BBS`) no aparece hasta actualizarlo.
 
-La BBS aparece como un contacto propio, `<nombre del repetidor> BBS`. Los administradores del repetidor
+La BBS aparece como un contacto propio, `<nombre del repetidor> ZBBS`. Los administradores del repetidor
 son también SysOp de la BBS.
 
 ## Cómo se usa
 
-1. `zbbs` busca tu Companion (si hay varios, eliges uno).
+1. `zbbs` busca tu Companion y te deja elegir incluso si solo encuentra uno.
 2. Aparece la lista de BBS, que se va rellenando sola. Los puntos indican lo cerca que está:
    `●●●` enlace directo, `●●○` uno o dos saltos, `●○○` más lejos.
 3. Elige con las flechas y pulsa `Enter`. Oirás el módem mientras conecta.
@@ -131,6 +133,12 @@ La conexión principal admite un cliente. Si el móvil está conectado, usa la s
 conexión para la BBS y las herramientas compatibles de Malla. La versión actual de esa conexión
 no ofrece chat de canales.
 
+### Salas
+
+Desde una BBS con enlace NUS abre `:salas`, selecciona el Room Server, pulsa `l` para entrar y `n` para escribir si
+tienes permiso. `r` actualiza. Se conservan en memoria hasta 100 mensajes de la sala actual. El envío al Companion no
+confirma la entrega en la sala. Para entrar sin elegir una BBS usa `zbbs --salas`.
+
 ### Tu repetidor y la malla
 
 En **Malla → Nodo** (también con la tecla `9`) eliges tu repetidor de la lista: nunca se elige solo. El que parece alojar la BBS
@@ -139,7 +147,7 @@ aparece el primero. Se entra como invitado, sin contraseña.
 | Sección | Qué ofrece |
 |---|---|
 | **Nodo** | Batería, temperatura, señal, ruido, tiempo de aire y paquetes. `c` cambia de repetidor |
-| **Vecinos** | Los nodos que oye, con su SNR. `Enter` hace un trace a un repetidor |
+| **Vecinos** | Los nodos que oye, con su SNR (`:mc`). `:mt` muestra los vecinos Meshtastic, con sesión de administrador. `Enter` hace un trace a un repetidor |
 | **Trace** | El camino de ida y vuelta a cualquier repetidor, con el SNR de cada salto |
 | **Mapa** | Árbol de la malla según las rutas que conoce tu Companion |
 | **Gráficas** | Batería, señal y tráfico entre lecturas, con valores actuales y extremos. Cada `r` añade una lectura |
@@ -159,8 +167,11 @@ Si tu repetidor tiene contraseña de invitado, entra por **Admin** con la de adm
 - Con un repetidor actualizado, los mensajes largos llegan enteros (en varios paquetes). Con uno anterior,
   los de los tablones salen recortados.
 - Cada 5 minutos la app mira si hay correo o mensajes nuevos, y avisa con un sonido.
-- Lo que lees se guarda en tu ordenador: si la BBS no responde, se muestra la copia y se indica de cuándo es.
-  La copia incluye tu correo privado y no está cifrada.
+- Si la BBS no responde, se muestra la copia local con su antigüedad. El correo privado solo se conserva en memoria
+  durante la sesión; al abrir cada caché se eliminan las copias de correo de versiones anteriores.
+- Al publicar o escribir correo, un contador muestra los bytes usados y el máximo. Si el envío falla, el texto
+  reaparece al volver a abrir el mismo formulario durante la sesión.
+- Si se corta el Bluetooth, la siguiente petición vuelve a conectar con el mismo Companion y la misma BBS.
 
 ### Explorar
 
@@ -177,7 +188,8 @@ efecto CRT y la fila muestra su estado.
 
 | Tecla | Acción |
 |---|---|
-| `Tab` | Alternar el foco entre secciones y área de trabajo |
+| `Tab` | Alternar el foco entre secciones y área de trabajo. Al escribir, completa con la primera sugerencia |
+| `Ctrl+C` | Colgar y salir |
 | `↑` `↓` o `j` `k` | Seleccionar filas o desplazar la lectura |
 | `Enter` o `→` | Abrir |
 | `←` | Subir un nivel o enfocar el menú desde la raíz de la sección |
@@ -204,6 +216,7 @@ Se pasan después de `zbbs`:
 | `--lang es\|en` | Idioma (por defecto, el del sistema) |
 | `--device <nombre>` | Conectar a ese Companion sin preguntar |
 | `--bbs <nombre>` | Llamar directamente a esa BBS |
+| `--salas` | Abrir las salas por NUS sin elegir una BBS |
 | `--mock` | Modo demostración |
 | `--help` | Ayuda |
 
